@@ -1,0 +1,33 @@
+{
+  "name": "playwright-typescript-api-ui-framework",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API and UI test framework in TypeScript: Playwright Test, Zod and Allure reports with full API logs.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:api": "playwright test --project=api",
+    "test:ui": "playwright test --project=ui",
+    "test:smoke": "playwright test --grep @smoke",
+    "report": "allure generate allure-results --open",
+    "lint": "eslint . && prettier --check . && tsc",
+    "format": "eslint . --fix && prettier --write ."
+  },
+  "devDependencies": {
+    "@faker-js/faker": "10.6.0",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "allure": "3.34.1",
+    "allure-js-commons": "3.16.0",
+    "allure-playwright": "3.16.0",
+    "dotenv": "18.0.10",
+    "eslint": "10.17.0",
+    "eslint-plugin-playwright": "2.12.3",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,10 @@
+.env
+node_modules/
+allure-results/
+allure-report/
+.allure/
+playwright-report/
+test-results/
+.DS_Store
+.idea/
+.vscode/
