@@ -1,5 +1,5 @@
 import { expect, test } from '../../fixtures/test-setup';
-import { Invoice, pageOf, type Product } from '../../schemas/toolshop';
+import type { Product } from '../../schemas/toolshop';
 
 const ECO_DISCOUNT = 0.05;
 
@@ -17,12 +17,15 @@ test.describe('Purchase', () => {
       const details = { monthly_installments: '3' };
 
       await test.step('Fill the cart', async () => {
-        (await shop.carts.addItem(cartId, product.id, 2)).expectStatus(200);
+        const added = await shop.carts.addItem(cartId, product.id, 2);
+        expect(added).toHaveStatus(200);
       });
 
       const invoice = await test.step('Check the payment and place the order', async () => {
-        (await shop.payments.check('buy-now-pay-later', details)).expectStatus(200);
-        const response = await shop.invoices.create({
+        const payment = await shop.payments.check('buy-now-pay-later', details);
+        expect(payment).toHaveStatus(200);
+
+        const order = await shop.invoices.create({
           cart_id: cartId,
           billing_street: billingAddress.street,
           billing_city: billingAddress.city,
@@ -32,7 +35,8 @@ test.describe('Purchase', () => {
           payment_method: 'buy-now-pay-later',
           payment_details: details,
         });
-        return response.expectStatus(201).as(Invoice);
+        expect(order).toHaveStatus(201);
+        return order.body;
       });
 
       await test.step('The invoice has the right total', () => {
@@ -42,9 +46,13 @@ test.describe('Purchase', () => {
       });
 
       await test.step('The customer sees the invoice in their account', async () => {
-        const { data } = (await shop.invoices.list()).expectStatus(200).as(pageOf(Invoice));
-        expect(data.map((item) => item.invoice_number)).toEqual([invoice.invoice_number]);
-        (await shop.invoices.get(invoice.id)).expectStatus(200);
+        const invoices = await shop.invoices.list();
+        expect(invoices).toHaveStatus(200);
+        const numbers = invoices.body.data.map((item) => item.invoice_number);
+        expect(numbers).toEqual([invoice.invoice_number]);
+
+        const details = await shop.invoices.get(invoice.id);
+        expect(details).toHaveStatus(200);
       });
     },
   );

@@ -1,4 +1,4 @@
-import { type CustomerPayload, Token, User } from '../../../api/schemas/toolshop';
+import type { CustomerPayload } from '../../../api/schemas/toolshop';
 import { buildCustomer } from '../../../test-data/factories';
 import { expect, test as base } from '../../fixtures/test-setup';
 
@@ -10,8 +10,8 @@ const test = base.extend<{ newCustomer: CustomerPayload }>({
 
     const login = await api.users.login(customer.email, customer.password);
     if (login.status !== 200) return; // The test failed before the customer was created.
-    const session = api.withToken(login.as(Token).access_token);
-    const { id } = (await session.users.me()).expectStatus(200).as(User);
+    const session = api.withToken(login.body.access_token);
+    const { id } = (await session.users.me()).expectStatus(200).body;
     await adminApi.users.delete(id);
   },
 });

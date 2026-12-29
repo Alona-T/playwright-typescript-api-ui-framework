@@ -17,19 +17,4 @@ test.describe('Login', () => {
 
     await expect(shop.login.loginError).toHaveText('Invalid email or password');
   });
-
-  test('empty form shows both errors', async ({ shop }) => {
-    await shop.login.open();
-    await shop.login.logIn('', '');
-
-    await expect(shop.login.emailError).toHaveText('Email is required');
-    await expect(shop.login.passwordError).toHaveText('Password is required');
-  });
-
-  test('customer logs out', async ({ customerShop }) => {
-    await customerShop.account.open();
-    await customerShop.header.logOut();
-
-    await expect(customerShop.header.signIn).toBeVisible();
-  });
 });

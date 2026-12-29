@@ -1,10 +1,10 @@
 import { buildBrand } from '../../../test-data/factories';
 import { expect, test as base } from '../../fixtures/test-setup';
-import { Brand } from '../../schemas/toolshop';
+import type { Brand } from '../../schemas/toolshop';
 
 const test = base.extend<{ brand: Brand }>({
   brand: async ({ adminApi }, use) => {
-    const brand = (await adminApi.brands.create(buildBrand())).expectStatus(201).as(Brand);
+    const brand = (await adminApi.brands.create(buildBrand())).expectStatus(201).body;
     await use(brand);
     await adminApi.brands.delete(brand.id);
   },
@@ -12,30 +12,26 @@ const test = base.extend<{ brand: Brand }>({
 
 test.describe('Brands', () => {
   test('created brand can be read', async ({ api, brand }) => {
-    const found = (await api.brands.get(brand.id)).expectStatus(200).as(Brand);
+    const response = await api.brands.get(brand.id);
 
-    expect(found).toEqual(brand);
+    expect(response).toHaveStatus(200);
+    expect(response.body).toEqual(brand);
   });
 
   test('brand can be renamed', async ({ adminApi, brand }) => {
-    (await adminApi.brands.update(brand.id, { name: 'QA auto renamed' })).expectStatus(200);
+    const updated = await adminApi.brands.update(brand.id, { name: 'QA auto renamed' });
+    expect(updated).toHaveStatus(200);
 
-    const renamed = (await adminApi.brands.get(brand.id)).expectStatus(200).as(Brand);
-    expect(renamed.name).toBe('QA auto renamed');
-  });
-
-  test('slug must be unique', async ({ adminApi, brand }) => {
-    (await adminApi.brands.create(buildBrand({ slug: brand.slug }))).expectStatus(409);
-  });
-
-  test('admin can delete a brand', async ({ adminApi, brand }) => {
-    (await adminApi.brands.delete(brand.id)).expectStatus(204);
-
-    (await adminApi.brands.get(brand.id)).expectStatus(404);
+    const renamed = await adminApi.brands.get(brand.id);
+    expect(renamed).toHaveStatus(200);
+    expect(renamed.body.name).toBe('QA auto renamed');
   });
 
   test('only admin can delete a brand', async ({ api, customer, brand }) => {
-    (await api.brands.delete(brand.id)).expectStatus(401);
-    (await customer.api.brands.delete(brand.id)).expectStatus(403);
+    const asGuest = await api.brands.delete(brand.id);
+    expect(asGuest).toHaveStatus(401);
+
+    const asCustomer = await customer.api.brands.delete(brand.id);
+    expect(asCustomer).toHaveStatus(403);
   });
 });

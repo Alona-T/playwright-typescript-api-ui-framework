@@ -1,3 +1,4 @@
+import type { Product, ProductPage } from '../schemas/toolshop';
 import { BaseService } from './base-service';
 
 export type ProductSort = `${'name' | 'price'},${'asc' | 'desc'}`;
@@ -11,7 +12,7 @@ interface ProductFilter {
 
 export class ProductsService extends BaseService {
   list({ page = 1, sort, priceBetween }: ProductFilter = {}) {
-    return this.client.get('/products', {
+    return this.client.get<ProductPage>('/products', {
       page,
       ...(sort && { sort }),
       ...(priceBetween && { between: `price,${priceBetween.join(',')}` }),
@@ -19,10 +20,10 @@ export class ProductsService extends BaseService {
   }
 
   search(query: string) {
-    return this.client.get('/products/search', { q: query });
+    return this.client.get<ProductPage>('/products/search', { q: query });
   }
 
   get(productId: string) {
-    return this.client.get(`/products/${productId}`);
+    return this.client.get<Product>(`/products/${productId}`);
   }
 }

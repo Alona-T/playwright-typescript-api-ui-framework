@@ -6,8 +6,6 @@ export class LoginPage extends BasePage {
   readonly email: Locator;
   readonly password: Locator;
   readonly submit: Locator;
-  readonly emailError: Locator;
-  readonly passwordError: Locator;
   readonly loginError: Locator;
 
   constructor(page: Page) {
@@ -15,8 +13,6 @@ export class LoginPage extends BasePage {
     this.email = page.getByTestId('email');
     this.password = page.getByTestId('password');
     this.submit = page.getByTestId('login-submit');
-    this.emailError = page.getByTestId('email-error');
-    this.passwordError = page.getByTestId('password-error');
     this.loginError = page.getByTestId('login-error');
   }
 

@@ -2,9 +2,9 @@
   "name": "playwright-typescript-api-ui-framework",
   "version": "0.1.0",
   "private": true,
-  "description": "API and UI test framework in TypeScript: Playwright Test, Zod and Allure reports with full API logs.",
+  "description": "API and UI test framework in TypeScript: Playwright Test, OpenAPI contract checks and Allure reports with full API logs.",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=22.22.1"
   },
   "scripts": {
     "test": "playwright test",
@@ -12,22 +12,35 @@
     "test:ui": "playwright test --project=ui",
     "test:smoke": "playwright test --grep @smoke",
     "report": "allure generate allure-results --open",
+    "contract:update": "curl -fsS \"https://api.practicesoftwaretesting.com/docs?api-docs.json\" -o api/contract/openapi.json && npm run contract:types",
     "lint": "eslint . && prettier --check . && tsc",
-    "format": "eslint . --fix && prettier --write ."
+    "format": "eslint . --fix && prettier --write .",
+    "contract:types": "npx -y -p openapi-typescript@7.13.0 -p typescript@5.9.3 openapi-typescript api/contract/openapi.json -o api/contract/types.ts --properties-required-by-default --alphabetize",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@faker-js/faker": "10.6.0",
     "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
+    "ajv": "8.21.0",
+    "ajv-formats": "3.0.1",
     "allure": "3.34.1",
     "allure-js-commons": "3.16.0",
     "allure-playwright": "3.16.0",
     "dotenv": "18.0.10",
     "eslint": "10.17.0",
     "eslint-plugin-playwright": "2.12.3",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.1",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.77.0",
-    "zod": "4.6.7"
+    "typescript-eslint": "8.77.0"
+  },
+  "lint-staged": {
+    "*.{ts,mjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml}": "prettier --write"
   }
 }

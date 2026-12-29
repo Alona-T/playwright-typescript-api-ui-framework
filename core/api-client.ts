@@ -1,72 +1,72 @@
 import type { APIRequestContext } from '@playwright/test';
-import type { z } from 'zod';
 import { type ApiCall, attachApiCall, parseBody, redact, titleOf } from './api-log';
+import type { ContractRecorder } from './contract';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 type Params = Record<string, string | number | boolean>;
 
 /** What a service method returns. Tests decide which status they expect. */
-export class ApiResponse {
+export class ApiResponse<Body = unknown> {
   constructor(
     private readonly call: ApiCall,
     readonly status: number,
   ) {}
 
-  get body(): unknown {
-    return this.call.responseBody;
+  /** Typed from the specification. The contract check compares the real content. */
+  get body(): Body {
+    return this.call.responseBody as Body;
   }
 
+  /** The call and the response body, to explain a failure. */
+  describe(): string {
+    return `${titleOf(this.call)}\nBody: ${JSON.stringify(redact(this.body))}`;
+  }
+
+  /** For fixtures, which prepare data. Tests use `expect(response).toHaveStatus(200)`. */
   expectStatus(expected: number): this {
-    if (this.status !== expected) {
-      const body = JSON.stringify(redact(this.body));
-      throw new Error(`Expected ${expected}, got ${titleOf(this.call)}\nBody: ${body}`);
-    }
+    if (this.status !== expected) throw new Error(`Expected ${expected}, got ${this.describe()}`);
     return this;
-  }
-
-  /** Validates the body against a Zod schema, so a contract change fails the test. */
-  as<Schema extends z.ZodType>(schema: Schema): z.infer<Schema> {
-    return schema.parse(this.body);
   }
 }
 
-/** Thin layer over Playwright's APIRequestContext: auth, logging and typed responses. */
+/** Thin layer over Playwright's APIRequestContext: auth, logging, contract and typed responses. */
 export class ApiClient {
   constructor(
     private readonly context: APIRequestContext,
     private readonly baseUrl: string,
+    private readonly contract?: ContractRecorder,
     private readonly token?: string,
   ) {}
 
   withToken(token: string): ApiClient {
-    return new ApiClient(this.context, this.baseUrl, token);
+    return new ApiClient(this.context, this.baseUrl, this.contract, token);
   }
 
-  get(path: string, params?: Params): Promise<ApiResponse> {
+  get<Body>(path: string, params?: Params): Promise<ApiResponse<Body>> {
     return this.send('GET', path, { params });
   }
 
-  post(path: string, body?: object): Promise<ApiResponse> {
+  post<Body>(path: string, body?: object): Promise<ApiResponse<Body>> {
     return this.send('POST', path, { body });
   }
 
-  put(path: string, body: object): Promise<ApiResponse> {
+  put<Body>(path: string, body: object): Promise<ApiResponse<Body>> {
     return this.send('PUT', path, { body });
   }
 
-  patch(path: string, body: object): Promise<ApiResponse> {
+  patch<Body>(path: string, body: object): Promise<ApiResponse<Body>> {
     return this.send('PATCH', path, { body });
   }
 
-  delete(path: string): Promise<ApiResponse> {
+  delete<Body>(path: string): Promise<ApiResponse<Body>> {
     return this.send('DELETE', path);
   }
 
-  private async send(
+  private async send<Body>(
     method: Method,
     path: string,
     { params, body }: { params?: Params; body?: object } = {},
-  ): Promise<ApiResponse> {
+  ): Promise<ApiResponse<Body>> {
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (this.token) headers.Authorization = `Bearer ${this.token}`;
     if (body) headers['Content-Type'] = 'application/json';
@@ -84,6 +84,7 @@ export class ApiClient {
       call.status = response.status();
       call.responseHeaders = response.headers();
       call.responseBody = parseBody(await response.text());
+      this.contract?.record(method, path, response.status(), call.responseBody);
       return new ApiResponse(call, response.status());
     } catch (error) {
       call.error = String(error);

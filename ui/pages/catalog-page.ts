@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import type { ProductSort } from '../../api/services/products-service';
 import { BasePage } from './base-page';
 
@@ -11,24 +11,21 @@ export class CatalogPage extends BasePage {
   readonly searchTerm: Locator;
   readonly productNames: Locator;
   readonly productPrices: Locator;
-  readonly noResults: Locator;
 
   constructor(page: Page) {
     super(page);
-    const cards = page.locator('a.card');
     this.sort = page.getByTestId('sort');
     this.searchQuery = page.getByTestId('search-query');
     this.searchSubmit = page.getByTestId('search-submit');
     this.searchTerm = page.getByTestId('search-term');
-    this.productNames = cards.getByTestId('product-name');
-    this.productPrices = cards.getByTestId('product-price');
-    this.noResults = page.getByTestId('no-results');
+    this.productNames = page.getByTestId('product-name');
+    this.productPrices = page.getByTestId('product-price');
   }
 
   override async open(): Promise<void> {
     await super.open();
     // A search or sort sent earlier can be overwritten by the slower first product list.
-    await this.productNames.first().waitFor();
+    await expect(this.productNames).not.toHaveCount(0);
   }
 
   async search(query: string): Promise<void> {

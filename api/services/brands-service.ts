@@ -1,13 +1,13 @@
-import type { BrandPayload } from '../schemas/toolshop';
+import type { Brand, BrandPayload } from '../schemas/toolshop';
 import { BaseService } from './base-service';
 
 export class BrandsService extends BaseService {
   create(brand: BrandPayload) {
-    return this.client.post('/brands', brand);
+    return this.client.post<Brand>('/brands', brand);
   }
 
   get(brandId: string) {
-    return this.client.get(`/brands/${brandId}`);
+    return this.client.get<Brand>(`/brands/${brandId}`);
   }
 
   update(brandId: string, changes: Partial<BrandPayload>) {

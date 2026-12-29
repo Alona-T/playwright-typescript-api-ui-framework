@@ -1,30 +1,21 @@
-import type { CustomerPayload } from '../schemas/toolshop';
+import type { CustomerPayload, Token, User } from '../schemas/toolshop';
 import { BaseService } from './base-service';
 
 export class UsersService extends BaseService {
   login(email: string, password: string) {
-    return this.client.post('/users/login', { email, password });
+    return this.client.post<Token>('/users/login', { email, password });
   }
 
-  /** Accepts incomplete customers too, for tests that expect a validation error. */
-  register(customer: Partial<CustomerPayload>) {
-    return this.client.post('/users/register', customer);
+  register(customer: CustomerPayload) {
+    return this.client.post<User>('/users/register', customer);
   }
 
   me() {
-    return this.client.get('/users/me');
-  }
-
-  logout() {
-    return this.client.get('/users/logout');
+    return this.client.get<User>('/users/me');
   }
 
   list() {
     return this.client.get('/users');
-  }
-
-  update(userId: string, changes: Partial<CustomerPayload>) {
-    return this.client.patch(`/users/${userId}`, changes);
   }
 
   delete(userId: string) {

@@ -10,6 +10,8 @@ export interface Environment {
   name: EnvName;
   uiUrl: string;
   apiUrl: string;
+  /** OpenAPI specification: the saved copy and where it is published. Without it, no contract check. */
+  apiSpec?: { file: string; url: string };
 }
 
 export interface Credentials {

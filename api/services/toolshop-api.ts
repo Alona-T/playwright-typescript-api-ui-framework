@@ -1,7 +1,6 @@
 import type { ApiClient } from '../../core/api-client';
 import { BrandsService } from './brands-service';
 import { CartsService } from './carts-service';
-import { FavoritesService } from './favorites-service';
 import { InvoicesService } from './invoices-service';
 import { PaymentsService } from './payments-service';
 import { ProductsService } from './products-service';
@@ -12,7 +11,6 @@ import { UsersService } from './users-service';
 export class ToolshopApi {
   readonly brands: BrandsService;
   readonly carts: CartsService;
-  readonly favorites: FavoritesService;
   readonly invoices: InvoicesService;
   readonly payments: PaymentsService;
   readonly products: ProductsService;
@@ -22,7 +20,6 @@ export class ToolshopApi {
   constructor(private readonly client: ApiClient) {
     this.brands = new BrandsService(client);
     this.carts = new CartsService(client);
-    this.favorites = new FavoritesService(client);
     this.invoices = new InvoicesService(client);
     this.payments = new PaymentsService(client);
     this.products = new ProductsService(client);

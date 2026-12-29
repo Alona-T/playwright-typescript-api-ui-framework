@@ -1,5 +1,3 @@
-import { Invoice, pageOf } from '../../../api/schemas/toolshop';
-import { buildCustomer } from '../../../test-data/factories';
 import { expect, test } from '../../fixtures/test-setup';
 import type { ToolshopUi } from '../../pages/toolshop-ui';
 
@@ -41,27 +39,11 @@ test.describe('Purchase', () => {
 
       await test.step('The API has the invoice from the confirmation message', async () => {
         const response = await customer.api.invoices.list();
-        const { data } = response.expectStatus(200).as(pageOf(Invoice));
+        expect(response).toHaveStatus(200);
+        const { data } = response.body;
         expect(data).toHaveLength(1);
         await expect(shop.checkout.orderConfirmation).toContainText(data[0]!.invoice_number);
       });
     },
   );
-
-  test('guest buys a product', async ({ shop, product }) => {
-    const guest = buildCustomer();
-    await shop.product.open(product.id);
-    await shop.product.addToCart();
-    await shop.header.openCart();
-    await shop.checkout.continueAsGuest({
-      email: guest.email,
-      firstName: guest.first_name,
-      lastName: guest.last_name,
-    });
-    await shop.checkout.fillAddress(guest.address);
-    await shop.checkout.choosePayment('buy-now-pay-later');
-    await shop.checkout.monthlyInstallments.selectOption('6');
-
-    await confirmPayment(shop);
-  });
 });

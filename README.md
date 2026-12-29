@@ -4,14 +4,15 @@ API and UI tests for [Toolshop](https://practicesoftwaretesting.com), a public d
 test automation practice. Every API call lands in the Allure report with its request, response and
 a cURL command, for API tests and for the calls the browser makes in UI tests.
 
-**Stack:** TypeScript, Playwright Test, Zod, Faker, Allure 3, GitHub Actions.
+**Stack:** TypeScript, Playwright Test, OpenAPI with Ajv and generated types, Faker, Allure 3, GitHub Actions.
 
 ## Structure
 
 ```
 api/
   services/          one class per API resource, one method per request
-  schemas/           Zod schemas of the responses, types of the request bodies
+  contract/          OpenAPI specification of the shop, types generated from it
+  schemas/           short names for those types
   fixtures/          test-setup.ts: guest, admin and customer clients, test data, cleanup
   tests/functional/  one resource at a time
   tests/e2e/         journeys across several resources
@@ -20,14 +21,15 @@ ui/
   fixtures/          test-setup.ts: shop as guest or logged-in customer; api-recorder.ts
   tests/functional/
   tests/e2e/
-core/                environment, API client, API log for Allure
+health/              checks that run before the tests
+core/                environment, API client, API log for Allure, contract check
 test-data/           factories.ts for generated data, cases.ts for fixed cases
 config/              environments.ts
 ```
 
 ## Run it
 
-Needs Node 22.18 or newer.
+Needs Node 22.22.1 or newer.
 
 ```bash
 npm ci
@@ -44,6 +46,11 @@ npm run report                 # build and open the Allure report
 ```
 
 Allure adds each run to `allure-results`. Delete that folder to start a clean report.
+
+Before the tests, the `api-health` and `ui-health` projects check that the shop responds. When it is
+down, the run stops there with one clear reason instead of a failure in every test.
+
+`npm ci` also installs a pre-commit hook: ESLint and Prettier on the staged files, then a type check.
 
 ## Environments
 
@@ -75,16 +82,45 @@ test.skip(({ envName }) => envName === 'training', 'Reason');
 ## Example
 
 ```ts
-test('quantity can be replaced', async ({ api, cartId, product }) => {
-  (await api.carts.addItem(cartId, product.id, 5)).expectStatus(200);
-  (await api.carts.setQuantity(cartId, product.id, 2)).expectStatus(200);
+test('brand can be renamed', async ({ adminApi, brand }) => {
+  const updated = await adminApi.brands.update(brand.id, { name: 'QA auto renamed' });
+  expect(updated).toHaveStatus(200);
 
-  expect(await itemsIn(api, cartId)).toEqual([{ product_id: product.id, quantity: 2 }]);
+  const renamed = await adminApi.brands.get(brand.id);
+  expect(renamed).toHaveStatus(200);
+  expect(renamed.body.name).toBe('QA auto renamed');
 });
 ```
 
-`expectStatus` puts the response body in the failure message. `as(Product)` validates the body with
-Zod and returns it typed, so a changed contract fails the test.
+`toHaveStatus` shows the response body when it fails. `body` has its type from the specification, and
+the contract check compares the real content, see below.
+
+## API contract
+
+The OpenAPI specification of the shop is the only source for types and response checks. Nothing is
+described by hand: `api/contract/` has a saved copy and the types generated from it, and
+`api/schemas/toolshop.ts` gives those types short names.
+
+| What changed in the API                           | How it shows                                |
+| ------------------------------------------------- | ------------------------------------------- |
+| The published specification, in any part          | Listed at the end of every run              |
+| A response has a new, missing or changed field    | Listed at the end of a run that calls it    |
+| A field that the tests use left the specification | Type errors after `npm run contract:update` |
+
+```
+API specification changed: Review the changes, then accept them with `npm run contract:update`.
+  - added: schema ProductResponse/co2_rating (string)
+
+API contract: 22 of 81 documented operations called, differences: 1
+  - GET /products → 200: /data/*/co2_rating is not documented
+```
+
+- `npm run contract:update` downloads the current specification and generates the types again. Commit
+  the result, so the change shows up in review.
+- By default this only reports, because the public shop does not fully match its own specification.
+  In a project where they match, set `CONTRACT_STRICT=true` in CI: the run then fails on any difference.
+- Calls made by the browser are not compared. `training` has a different specification, so the check
+  is off there.
 
 ## Allure report
 
@@ -98,6 +134,8 @@ Zod and returns it typed, so a changed contract fails the test.
 `.github/workflows/tests.yml` runs on pushes to `main`, on pull requests, every day, and by hand with
 a choice of environment. It checks lint, format and types, runs the API and UI suites as separate
 jobs, and merges both into one report: the `allure-report` artifact, a single HTML file.
+
+The contract differences of each suite are on the summary page of the run.
 
 **Set up:** add the repository secrets `TOOLSHOP_ADMIN_EMAIL` and `TOOLSHOP_ADMIN_PASSWORD` with the
 values from `.env.example`.

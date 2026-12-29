@@ -15,6 +15,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: [
     ['list'],
+    ['./core/contract-reporter.ts', { strict: process.env.CONTRACT_STRICT === 'true' }],
     [
       'allure-playwright',
       {
@@ -37,7 +38,15 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'api', testDir: 'api/tests' },
-    { name: 'ui', testDir: 'ui/tests', use: devices['Desktop Chrome'] },
+    // When a health check fails, the tests that need that part of the shop do not start.
+    { name: 'api-health', testDir: 'health', testMatch: 'api.setup.ts' },
+    { name: 'ui-health', testDir: 'health', testMatch: 'ui.setup.ts' },
+    { name: 'api', testDir: 'api/tests', dependencies: ['api-health'] },
+    {
+      name: 'ui',
+      testDir: 'ui/tests',
+      use: devices['Desktop Chrome'],
+      dependencies: ['api-health', 'ui-health'],
+    },
   ],
 });
