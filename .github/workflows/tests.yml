@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       env:
-        description: Environment to test
+        description: Environment for the API tests
         type: choice
         options: [qa]
         default: qa
@@ -44,8 +44,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [api, ui]
+        include:
+          - suite: api
+            env: ${{ inputs.env || 'qa' }}
+          # The public shop shows a bot check to browsers on GitHub's servers, so CI starts its own.
+          - suite: ui
+            env: local
     env:
+      TEST_ENV: ${{ matrix.env }}
       TOOLSHOP_ADMIN_EMAIL: ${{ secrets.TOOLSHOP_ADMIN_EMAIL }}
       TOOLSHOP_ADMIN_PASSWORD: ${{ secrets.TOOLSHOP_ADMIN_PASSWORD }}
     steps:
@@ -58,8 +64,14 @@ jobs:
       - name: Install Chromium
         if: matrix.suite == 'ui'
         run: npx playwright install --with-deps chromium
+      - name: Start the shop
+        if: matrix.env == 'local'
+        run: npm run shop:start
       - name: Run ${{ matrix.suite }} tests
         run: npm run test:${{ matrix.suite }}
+      - name: Show the logs of the shop
+        if: failure() && matrix.env == 'local'
+        run: docker compose logs --tail 100
       - uses: actions/upload-artifact@v7
         if: always()
         with:

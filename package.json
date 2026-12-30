@@ -11,6 +11,8 @@
     "test:api": "playwright test --project=api",
     "test:ui": "playwright test --project=ui",
     "test:smoke": "playwright test --grep @smoke",
+    "shop:start": "docker compose up -d --wait && docker compose exec -T laravel-api php artisan migrate:fresh --seed --force",
+    "shop:stop": "docker compose down --volumes",
     "report": "allure generate allure-results --open",
     "contract:update": "curl -fsS \"https://api.practicesoftwaretesting.com/docs?api-docs.json\" -o api/contract/openapi.json && npm run contract:types",
     "lint": "eslint . && prettier --check . && tsc",

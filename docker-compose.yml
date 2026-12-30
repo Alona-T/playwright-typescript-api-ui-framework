@@ -1,0 +1,45 @@
+# Toolshop on this computer, for the `local` environment. CI uses it for the UI tests.
+# Start it with `npm run shop:start`. The ports are only open to this computer.
+name: toolshop
+
+services:
+  mariadb:
+    image: yobasystems/alpine-mariadb:10.6.11
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: toolshop
+      MYSQL_USER: user
+      MYSQL_PASSWORD: root
+    healthcheck:
+      test: mysqladmin ping -h 127.0.0.1 -u user -proot --silent
+      interval: 3s
+      retries: 40
+
+  # The web server below expects this service name.
+  laravel-api:
+    image: testsmith/practice-software-testing-sprint5-api:2.5
+    environment:
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      MAIL_MAILER: log
+      MAIL_DRIVER: log
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  web:
+    image: testsmith/practice-software-testing-web:latest
+    ports:
+      - 127.0.0.1:8091:80
+    depends_on:
+      - laravel-api
+
+  ui:
+    image: testsmith/practice-software-testing-sprint5-ui:2.5
+    ports:
+      - 127.0.0.1:4200:4200
+    healthcheck:
+      # The first build of the UI takes a while.
+      test: wget -q -O /dev/null http://127.0.0.1:4200
+      interval: 5s
+      retries: 60
