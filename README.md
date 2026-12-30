@@ -1,5 +1,9 @@
 # Playwright API and UI test framework in TypeScript
 
+[![Tests](https://github.com/Alona-T/playwright-typescript-api-ui-framework/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Alona-T/playwright-typescript-api-ui-framework/actions/workflows/tests.yml)
+
+**[See the latest Allure report](https://alona-t.github.io/playwright-typescript-api-ui-framework/)**, published by CI after each run on `main`.
+
 API and UI tests for [Toolshop](https://practicesoftwaretesting.com), a public demo shop built for
 test automation practice. Every API call lands in the Allure report with its request, response and
 a cURL command, for API tests and for the calls the browser makes in UI tests.
