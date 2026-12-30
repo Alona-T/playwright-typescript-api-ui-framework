@@ -1,20 +1,6 @@
 import { expect, test } from '../../fixtures/test-setup';
-import type { ToolshopUi } from '../../pages/toolshop-ui';
-
-/** The first click checks the payment, the second one places the order. */
-async function confirmPayment({ checkout }: ToolshopUi): Promise<void> {
-  await checkout.confirm.click();
-  await expect(checkout.paymentSuccess).toHaveText('Payment was successful');
-  await checkout.confirm.click();
-  await expect(checkout.orderConfirmation).toContainText('Thanks for your order!');
-}
 
 test.describe('Purchase', () => {
-  test.skip(
-    ({ envName }) => envName === 'training',
-    'The training shop also asks for a delivery option',
-  );
-
   test(
     'customer buys a product',
     { tag: '@smoke' },
@@ -34,7 +20,8 @@ test.describe('Purchase', () => {
 
       await test.step('Pay', async () => {
         await shop.checkout.choosePayment('cash-on-delivery');
-        await confirmPayment(shop);
+        await shop.checkout.confirmPayment();
+        await expect(shop.checkout.orderConfirmation).toContainText('Thanks for your order!');
       });
 
       await test.step('The API has the invoice from the confirmation message', async () => {

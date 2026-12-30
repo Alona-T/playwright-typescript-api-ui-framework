@@ -60,4 +60,11 @@ export class CheckoutPage extends BasePage {
   async choosePayment(method: PaymentMethod): Promise<void> {
     await this.paymentMethod.selectOption(method);
   }
+
+  /** The first click checks the payment, the second one places the order. */
+  async confirmPayment(): Promise<void> {
+    await this.confirm.click();
+    await expect(this.paymentSuccess).toHaveText('Payment was successful');
+    await this.confirm.click();
+  }
 }

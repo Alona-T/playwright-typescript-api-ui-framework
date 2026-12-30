@@ -23,6 +23,7 @@ ui/
   tests/e2e/
 health/              checks that run before the tests
 core/                environment, API client, API log for Allure, contract check
+utils/               calculations and conversions that tests share, one class per topic
 test-data/           factories.ts for generated data, cases.ts for fixed cases
 config/              environments.ts
 ```
@@ -54,19 +55,21 @@ down, the run stops there with one clear reason instead of a failure in every te
 
 ## Environments
 
-| Name           | What it is                                                                                                       |
-| -------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `qa` (default) | The public Toolshop                                                                                              |
-| `training`     | A second public copy of Toolshop, with extra features such as delivery options                                   |
-| `local`        | Toolshop in Docker, started from its [own repository](https://github.com/testsmith-io/practice-software-testing) |
+| Name           | What it is                       |
+| -------------- | -------------------------------- |
+| `qa` (default) | The public Toolshop              |
+| `local`        | The application on your computer |
 
-Choose one with `TEST_ENV=training npm test`. URLs are in `config/environments.ts`.
+Choose one with `TEST_ENV=local npm test`.
+
+To add an environment, add its name and URLs to `config/environments.ts`. To run it by hand in CI, also
+add the name to the `env` options in `.github/workflows/tests.yml`.
 
 `envName` is a fixture option, so a group of tests can be pinned to one environment or skipped in it:
 
 ```ts
-test.use({ envName: 'training' }); // always runs against this one
-test.skip(({ envName }) => envName === 'training', 'Reason');
+test.use({ envName: 'qa' }); // always runs against this one
+test.skip(({ envName }) => envName === 'local', 'Reason');
 ```
 
 ## Test data
@@ -119,8 +122,8 @@ API contract: 22 of 81 documented operations called, differences: 1
   the result, so the change shows up in review.
 - By default this only reports, because the public shop does not fully match its own specification.
   In a project where they match, set `CONTRACT_STRICT=true` in CI: the run then fails on any difference.
-- Calls made by the browser are not compared. `training` has a different specification, so the check
-  is off there.
+- Calls made by the browser are not compared.
+- An environment without `apiSpec` in `config/environments.ts` has no contract check.
 
 ## Allure report
 

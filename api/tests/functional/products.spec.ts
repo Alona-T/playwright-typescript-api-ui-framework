@@ -1,3 +1,4 @@
+import { ProductList } from '../../../utils/product-list';
 import { expect, test } from '../../fixtures/test-setup';
 
 test.describe('Products', () => {
@@ -10,7 +11,7 @@ test.describe('Products', () => {
     const second = await api.products.list({ page: 2 });
     expect(second).toHaveStatus(200);
 
-    const ids = [...first.body.data, ...second.body.data].map((item) => item.id);
+    const { ids } = new ProductList([...first.body.data, ...second.body.data]);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -29,10 +30,9 @@ test.describe('Products', () => {
       const response = await api.products.list({ sort: `price,${direction}` });
 
       expect(response).toHaveStatus(200);
-      const prices = response.body.data.map((item) => item.price);
-      const sorted = prices.toSorted((a, b) => (direction === 'asc' ? a - b : b - a));
-      expect(prices).not.toHaveLength(0);
-      expect(prices).toEqual(sorted);
+      const products = new ProductList(response.body.data);
+      expect(products.prices).not.toHaveLength(0);
+      expect(products.prices).toEqual(products.pricesSorted(direction));
     });
   }
 });

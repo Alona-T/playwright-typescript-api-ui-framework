@@ -35,7 +35,7 @@ export interface Customer {
 }
 
 export interface ApiOptions {
-  /** TEST_ENV by default. Pin tests to one environment with `test.use({ envName: 'training' })`. */
+  /** TEST_ENV by default. Pin tests to one environment with `test.use({ envName: 'qa' })`. */
   envName: EnvName;
 }
 

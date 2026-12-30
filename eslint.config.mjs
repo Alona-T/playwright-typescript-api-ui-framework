@@ -23,7 +23,7 @@ export default defineConfig(
     files: ['**/tests/**/*.ts'],
     extends: [playwright.configs['flat/recommended']],
     rules: {
-      'playwright/expect-expect': ['error', { assertFunctionNames: ['confirmPayment'] }],
+      'playwright/expect-expect': 'error',
       // Skips here depend on the environment and always give a reason.
       'playwright/no-skipped-test': ['error', { allowConditional: true }],
     },

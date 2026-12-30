@@ -17,14 +17,16 @@ Tests need a `.env` file, copied from `.env.example`.
 
 ## Where code goes
 
-- `core/` knows nothing about products, carts or pages. Shop code belongs in `api/`, `ui/` and
-  `test-data/`.
+- `core/` knows nothing about products, carts or pages. Shop code belongs in `api/`, `ui/`,
+  `utils/` and `test-data/`.
 - **New endpoint:** a method in the service of its resource, with one request and no assertions. A new
   service is also added to `api/services/toolshop-api.ts`.
 - **New response or request body:** a short name in `api/schemas/toolshop.ts` for the generated type. Do not
   write fields by hand. When the specification leaves something out, assert on `body` instead.
 - **New page:** a class in `ui/pages/` that extends `BasePage`, also added to
   `ui/pages/toolshop-ui.ts`. Pages hold locators and actions; assertions stay in the tests.
+- **New calculation or conversion:** a class in `utils/`, one topic per file. It works with data it is
+  given and sends no requests.
 - **New setup:** a fixture, when more than one test needs it. The fixture also cleans up.
 
 ## Tests
@@ -38,6 +40,7 @@ Tests need a `.env` file, copied from `.env.example`.
   `expectStatus` is only for fixtures.
 - The type of `body` is set in the service and is not validated, so assert the values that matter.
   Compare the fields you mean, not whole objects.
+- No helper functions in test files. Use `utils/`, a fixture, a page object or a service.
 - Titles say what the shop does: "brand can be renamed", not "test PATCH brand".
 - Tag only short, critical checks with `@smoke`.
 - Prefer `getByRole` and `getByTestId` (the attribute is `data-test`) over CSS selectors.

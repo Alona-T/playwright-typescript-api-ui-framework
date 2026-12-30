@@ -1,12 +1,5 @@
+import { OrderTotals } from '../../../utils/order-totals';
 import { expect, test } from '../../fixtures/test-setup';
-import type { Product } from '../../schemas/toolshop';
-
-const ECO_DISCOUNT = 0.05;
-
-function expectedTotals({ price, is_eco_friendly }: Product, quantity: number) {
-  const subtotal = quantity * price;
-  return { subtotal, total: subtotal * (is_eco_friendly ? 1 - ECO_DISCOUNT : 1) };
-}
 
 test.describe('Purchase', () => {
   test(
@@ -40,9 +33,9 @@ test.describe('Purchase', () => {
       });
 
       await test.step('The invoice has the right total', () => {
-        const expected = expectedTotals(product, 2);
-        expect(Math.abs(invoice.subtotal - expected.subtotal)).toBeLessThanOrEqual(0.01);
-        expect(Math.abs(invoice.total - expected.total)).toBeLessThanOrEqual(0.01);
+        const { subtotal, total } = new OrderTotals(product, 2);
+        expect(Math.abs(invoice.subtotal - subtotal.amount)).toBeLessThanOrEqual(0.01);
+        expect(Math.abs(invoice.total - total.amount)).toBeLessThanOrEqual(0.01);
       });
 
       await test.step('The customer sees the invoice in their account', async () => {

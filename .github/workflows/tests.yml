@@ -11,7 +11,7 @@ on:
       env:
         description: Environment to test
         type: choice
-        options: [qa, training]
+        options: [qa]
         default: qa
 
 permissions:

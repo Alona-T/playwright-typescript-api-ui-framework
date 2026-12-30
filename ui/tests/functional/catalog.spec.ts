@@ -1,3 +1,4 @@
+import { ProductList } from '../../../utils/product-list';
 import { expect, test } from '../../fixtures/test-setup';
 
 test.describe('Catalog', () => {
@@ -9,7 +10,7 @@ test.describe('Catalog', () => {
     await shop.catalog.search('pliers');
 
     await expect(shop.catalog.searchTerm).toHaveText('pliers');
-    await expect(shop.catalog.productNames).toHaveText(found.body.data.map((item) => item.name));
+    await expect(shop.catalog.productNames).toHaveText(new ProductList(found.body.data).names);
   });
 
   test('sort by price', async ({ shop, api }) => {
@@ -20,7 +21,7 @@ test.describe('Catalog', () => {
     await shop.catalog.open();
     await shop.catalog.sortBy('price,asc');
 
-    const prices = response.body.data.map((item) => `$${item.price.toFixed(2)}`);
-    await expect(shop.catalog.productPrices).toHaveText(prices);
+    const { priceLabels } = new ProductList(response.body.data);
+    await expect(shop.catalog.productPrices).toHaveText(priceLabels);
   });
 });
