@@ -26,6 +26,7 @@ core/                environment, API client, API log for Allure, contract check
 utils/               calculations and conversions that tests share, one class per topic
 test-data/           factories.ts for generated data, cases.ts for fixed cases
 config/              environments.ts
+docs/                screenshots for this README
 ```
 
 ## Run it
@@ -131,6 +132,14 @@ API contract: 22 of 81 documented operations called, differences: 1
   and a cURL command. Passwords, tokens and card data are masked.
 - UI tests list the API calls made by the browser, under "After Hooks". A failed UI test also gets a
   screenshot and a Playwright trace. Traces are not masked, so use only test accounts.
+
+The tests of one run, grouped by suite:
+
+![Allure report with the list of passed tests](docs/allure-overview.png)
+
+One API call inside a test, with its request and response:
+
+![Allure step of a PATCH request with a masked Authorization header](docs/allure-api-call.png)
 
 ## CI
 
