@@ -63,8 +63,18 @@ down, the run stops there with one clear reason instead of a failure in every te
 
 Choose one with `TEST_ENV=local npm test`.
 
-To add an environment, add its name and URLs to `config/environments.ts`. To run it by hand in CI, also
-add the name to the `env` options in `.github/workflows/tests.yml`.
+To run the application on your computer, with Docker installed:
+
+```bash
+npm run shop:start             # starts Toolshop and loads its demo data
+TEST_ENV=local npm run test:ui
+npm run shop:stop              # stops it and deletes its data
+```
+
+`docker-compose.yml` has the setup. The Toolshop license allows private, non-commercial use only.
+
+To add an environment, add its name and URLs to `config/environments.ts`. To run the API tests
+against it by hand in CI, also add the name to the `env` options in `.github/workflows/tests.yml`.
 
 `envName` is a fixture option, so a group of tests can be pinned to one environment or skipped in it:
 
@@ -144,8 +154,12 @@ One API call inside a test, with its request and response:
 ## CI
 
 `.github/workflows/tests.yml` runs on pushes to `main`, on pull requests, every day, and by hand with
-a choice of environment. It checks lint, format and types, runs the API and UI suites as separate
+a choice of environment for the API tests. It checks lint, format and types, runs the API and UI suites as separate
 jobs, and merges both into one report: the `allure-report` artifact, a single HTML file.
+
+The API tests run against the public shop. The UI tests run against a copy that CI starts with Docker,
+because the public shop shows a bot check to browsers on GitHub's servers. The `environment` label of
+each test in the report says which one it used.
 
 The contract differences of each suite are on the summary page of the run.
 

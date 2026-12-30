@@ -1,5 +1,4 @@
 import { defineConfig, devices } from '@playwright/test';
-import { environments } from './config/environments';
 import { selectedEnvName } from './core/environment';
 
 const envName = selectedEnvName();
@@ -23,12 +22,9 @@ export default defineConfig({
         // Only named steps and API calls. Playwright's own steps are in the trace of a failed test,
         // and would show typed passwords in the report.
         detail: false,
-        environmentInfo: {
-          Environment: envName,
-          UI: environments[envName].uiUrl,
-          API: environments[envName].apiUrl,
-          Node: process.version,
-        },
+        // On each test, because the CI report has UI and API tests from different environments.
+        globalLabels: { environment: envName },
+        environmentInfo: { Node: process.version },
       },
     ],
   ],
